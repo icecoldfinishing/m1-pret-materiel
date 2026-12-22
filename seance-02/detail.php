@@ -54,8 +54,11 @@ if ($equipement_id) {
                 <?php else: ?>
                 <ul class="list-group">
                     <?php foreach ($historiques as $historique): ?>
-                        <li class="list-group-item"><?= htmlspecialchars($historique['emprunteur']) ?> · <?= htmlspecialchars($historique['date_sortie']) ?> → <?= htmlspecialchars($historique['date_retour_prevue']) ?>
+                        <li class="list-group-item"><?= htmlspecialchars($historique['emprunteur']) ?> · <?= htmlspecialchars($historique['date_sortie']) ?> → <?= htmlspecialchars($historique['date_retour_prevue']) ?>, date de retour effective : "<?= htmlspecialchars($historique['date_retour_effective']) ?>
                             <p class="card-text"><strong>Remarques : </strong><?= nl2br(($historique['remarques'] ?? 'Aucune remarque')) ?></p>
+                            <a href="retour.php?equipement_id=<?= urlencode((string)$equipement['id']) ?>&historique_id=<?= urldecode((string)$historique['id']) ?>" class="btn btn-primary">
+                                Enregistrer un retour
+                            </a>
                         </li>
                     <?php endforeach; ?>
                 </ul>
@@ -65,7 +68,7 @@ if ($equipement_id) {
     </main>
 
     <?php include 'inc/footer.php'; ?>
-    <script src="theme.js"></script>
+    <script src="js/theme.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
