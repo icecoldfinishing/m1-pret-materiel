@@ -1,9 +1,14 @@
 <?php
 require __DIR__ . '/inc/db.php';
+session_start();
 
 $pdo = connecter();
 $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
-$equipements_selected = isset($_GET['equipement']) ? $_GET['equipement'] : null;
+$equipement_id = isset($_GET['id']) ? (int) $_GET['id'] : null;
+$get_equipement = $pdo->prepare('SELECT * FROM equipements WHERE id = ?');
+$get_equipement->execute([$equipement_id]);
+$equipement = $get_equipement->fetch();
+
 if($_SERVER['REQUEST_METHOD'] === 'POST') {
     $emprunteur = $_POST['emprunteur'];
     $email = $_POST['email'];
@@ -20,14 +25,15 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
             $create_pret->execute([$equipement_id, $emprunteur, $email, $date_sortie, $date_retour_prevue, $remarques]);
             $update_equipement = $pdo->prepare('UPDATE equipements SET etat = ? WHERE id = ?');
             $update_equipement->execute(['Prêté', $equipement_id]);
-            echo "<div class='alert alert-success'>Le prêt a été enregistré avec succès.</div>";
+            $_SESSION['success_message'] = 'Le prêt a été enregistré avec succès.';
+            header('Location: detail.php?id=' . $equipement_id);
+            exit();
         } else {
             echo "<div class='alert alert-danger'>L'équipement sélectionné n'est pas disponible. </div> ";
         }
     } else {
         echo "<div class='alert alert-danger'>Veuillez remplir tous les champs correctement.</div>";
     }
-    header('Location: liste.php');
 }
 ?>
 <!DOCTYPE html>
@@ -43,7 +49,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
         <div class="container">
-            <a class="navbar-brand fw-semibold" href="liste.html">Prêt de matériel</a>
+            <a class="navbar-brand fw-semibold" href="liste.php">Prêt de matériel</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
                 aria-controls="mainNavbar" aria-expanded="false" aria-label="Basculer la navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -51,10 +57,10 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="liste.html">Équipements</a>
+                        <a class="nav-link" href="liste.php">Équipements</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="formulaire.html" aria-current="page">Nouveau prêt</a>
+                        <a class="nav-link active" href="formulaire.php" aria-current="page">Nouveau prêt</a>
                     </li>
                 </ul>
                 <button class="btn btn-outline-secondary btn-sm ms-lg-3" id="themeToggle" type="button"
@@ -85,7 +91,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label class="form-label" for="equipement">Équipement</label>
                 <select class="form-select" id="equipement" name="equipement">
                     <?php foreach ($equipements as $eq): ?>
-                        <option value="<?= htmlspecialchars($eq['id']) ?>" <?= $eq['id'] == $equipements_selected ? 'selected' : '' ?>><?= htmlspecialchars($eq['designation']) ?></option>
+                        <option value="<?= htmlspecialchars($eq['id']) ?>" <?= $eq['id'] == $equipement_id ? 'selected' : '' ?>><?= htmlspecialchars($eq['designation']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

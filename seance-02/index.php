@@ -1,3 +1,3 @@
 <?php
-header('Location: formulaire.php');
+header('Location: liste.php');
 exit;

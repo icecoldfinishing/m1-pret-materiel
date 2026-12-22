@@ -1,4 +1,5 @@
 <?php
+session_start();
 require __DIR__ . '/inc/db.php';
 
 $pdo = connecter();
@@ -15,9 +16,16 @@ $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetc
 </head>
 
 <body>
+    <?php if (isset($_SESSION['success_message'])): ?>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <?= $_SESSION['success_message'] ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+        <?php unset($_SESSION['success_message']); ?>
+    <?php endif; ?>
     <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
         <div class="container">
-            <a class="navbar-brand fw-semibold" href="liste.html">Prêt de matériel</a>
+            <a class="navbar-brand fw-semibold" href="liste.php">Prêt de matériel</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
                 aria-controls="mainNavbar" aria-expanded="false" aria-label="Basculer la navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -25,7 +33,7 @@ $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetc
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" href="liste.html" aria-current="page">Équipements</a>
+                        <a class="nav-link active" href="liste.php" aria-current="page">Équipements</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="formulaire.html">Nouveau prêt</a>
