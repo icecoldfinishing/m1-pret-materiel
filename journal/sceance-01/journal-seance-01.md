@@ -33,9 +33,11 @@ Une ligne par étape, remplie pendant le travail.
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 09:45 | 1 | Création du page list.html , form.html et detail.html | Je ne me souviens pas de l'architecture de base du code html | utilisation de l'outil EMMET via "!" et construction rapide du template html |
-| 10:15 | 2 | Design responsive via balise meta viewport pour les base d'affichage du responsive design | | |
+| 10:15 | 2 | Design responsive via balise meta viewport pour les base d'affichage du responsive design | Aucune difficulté n'a été consignée dans le journal initial | Aucune solution particulière n'a été consignée |
 | 10:20 | 3 | Implementation du bootstrap v4.4.1, gestion des grilles | difficultée sur la mise en page rapide | mise en simple gerer par la class container |
 | 10h35 | 4 | Style de la page via css | besoin de plusieurs propriétés pour une bonne style des composants | Utilisation des class utilitaires |
+| 09:37, 22/12/2026 | 3 | Relecture du cahier des charges et repérage des composants Bootstrap à appliquer aux pages liste et formulaire | La feuille `css/style.css` est référencée mais le fichier se trouve ailleurs; la consigne interdit le CSS personnalisé pour cette partie | Utiliser les classes Bootstrap et retirer la référence à cette feuille; vérifier le rendu après les changements |
+| 22/12/2026 | 4 à 6 | Test responsive des trois pages, création des captures, complétion de la page détail et réalisation du défi A (thème sombre) | Le validateur a d'abord signalé le `DOCTYPE` en minuscules; la page détail n'avait pas encore l'historique ni le lien d'emprunt | Corriger la casse, compléter la page détail avec Bootstrap et vérifier les trois largeurs ainsi que les deux thèmes |
 
 
 
@@ -51,12 +53,16 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 4 : à quelle largeur la navigation se replie-t-elle ? Quelle classe commande ce seuil ?**
 
-> Réponse : elle se replie sur la largeur de l'ecran grace aux balise meta viewport et la classe qui gère ce seuil est navbar-expand 
+> Réponse : avec `navbar-expand-lg`, la navigation est repliée sous 992 px et se déploie à partir de 992 px. La classe `navbar-expand-lg` définit ce seuil.
 
 ---
 
 ## 3. Journal IA
- aucun usage
+
+| Date | Prompt (résumé) | Réponse retenue ou rejetée | Vérification | Apprentissage |
+|---|---|---|---|---|
+| 22/12/2026 | Mettre en œuvre le cahier des charges de la partie 3 et compléter le point d'étape du journal avant de poursuivre. | Piste retenue : utiliser les composants et utilitaires Bootstrap (navbar responsive, conteneur, tableau, badges, boutons, contrôles de formulaire, grille `md` et espacements), sans règle CSS personnalisée. | Vérifié dans le navigateur : menu mobile dépliable, lien actif, dates côte à côte à 768 px, pastilles et bouton stylés; aucun débordement horizontal à 360 px. | Bootstrap couvre les besoins de présentation demandés; il n'est pas nécessaire d'ajouter une règle dans `style.css`. |
+| 22/12/2026 | Terminer les parties 4 à 6, compléter la page détail et documenter la préparation PHP sans exécuter de commande Git. | Réponse retenue : suivre la maquette de détail et choisir le défi A en basculant `data-bs-theme` avec un bouton JavaScript; noter uniquement des résultats de tests exécutés localement. | `html-validate` passe sur les trois pages; captures aux trois largeurs; formulaire testé (champs requis, e-mail, focus du label); bascule clair/sombre vérifiée; PHP, SQLite et serveur intégré testés. | Distinguer les résultats réellement observés des informations personnelles ou Git que je dois compléter moi-même. |
 ---
 
 ## 4. Erreurs et corrections
@@ -69,10 +75,10 @@ Une ligne par étape, remplie pendant le travail.
 
 ## 5. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-01/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : A — Thème sombre.
+- **Démarche suivie** : Ajouter un bouton accessible et un script partagé qui bascule l'attribut `data-bs-theme` de `light` à `dark`, met à jour son libellé et `aria-pressed`.
+- **Résultat** (captures dans `journal/seance-01/captures/`) : Le bouton change bien le thème clair/sombre dans le navigateur. Les captures responsive des trois pages sont enregistrées à 360, 768 et 1280 px; les trois pages passent `html-validate`.
+- **Limites constatées** : Le thème revient à clair après rechargement; le choix n'est pas mémorisé.
 
 Pour le défi C (Tailwind), complétez la comparaison :
 
@@ -125,7 +131,7 @@ Pour le défi C (Tailwind), complétez la comparaison :
 - **Une notion maintenant claire** : la grille sur les bootstrap , l'utilisationdes class personnalisé et utilitaire sur css
 - **Une notion encore floue** : les class utilitaires bootstrap my-4 mg-4
 - **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : <header class="mb-4 titre">
-- **Part du travail assistée par l'IA** (estimation en %) : 0%
+- **Part du travail assistée par l'IA** (estimation en %) : à estimer personnellement après relecture; l'IA a aidé à mettre en œuvre Bootstrap, la page détail, le défi A et le compte rendu PHP.
 - **Question à poser en début de séance 2** : Comment se passe lintegration coté logique d'une bloc php dans une contenu html
 
 ### Niveau perçu après la séance
@@ -142,9 +148,9 @@ Pour le défi C (Tailwind), complétez la comparaison :
 
 ## 8. Liste de contrôle avant rendu
 
-- [ ] Pages validées sans erreur
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-01/` du dépôt public
-- [ ] Captures à 360, 768 et 1280 px dans `journal/seance-01/captures/`
+- [x] Pages validées sans erreur avec `html-validate`
+- [x] Numéro ETU renseigné en tête de journal
+- [ ] Journal publié dans `journal/seance-01/` du dépôt public
+- [x] Captures à 360, 768 et 1280 px dans `journal/seance-01/captures/`
 - [ ] Sources placées dans `seance-01/`, commits poussés
 - [ ] Tag `seance-01` créé et poussé
