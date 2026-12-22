@@ -33,9 +33,10 @@ Une ligne par étape, remplie pendant le travail.
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 09:45 | 1 | Création du page list.html , form.html et detail.html | Je ne me souviens pas de l'architecture de base du code html | utilisation de l'outil EMMET via "!" et construction rapide du template html |
-| 10:15 | 2 | Design responsive via balise meta viewport pour les base d'affichage du responsive design | | |
+| 10:15 | 2 | Design responsive via balise meta viewport pour les base d'affichage du responsive design | Aucune difficulté n'a été consignée dans le journal initial | Aucune solution particulière n'a été consignée |
 | 10:20 | 3 | Implementation du bootstrap v4.4.1, gestion des grilles | difficultée sur la mise en page rapide | mise en simple gerer par la class container |
 | 10h35 | 4 | Style de la page via css | besoin de plusieurs propriétés pour une bonne style des composants | Utilisation des class utilitaires |
+| 09:37, 22/12/2026 | 3 | Relecture du cahier des charges et repérage des composants Bootstrap à appliquer aux pages liste et formulaire | La feuille `css/style.css` est référencée mais le fichier se trouve ailleurs; la consigne interdit le CSS personnalisé pour cette partie | Utiliser les classes Bootstrap et retirer la référence à cette feuille; vérifier le rendu après les changements |
 
 
 
@@ -56,7 +57,10 @@ Une ligne par étape, remplie pendant le travail.
 ---
 
 ## 3. Journal IA
- aucun usage
+
+| Date | Prompt (résumé) | Réponse retenue ou rejetée | Vérification | Apprentissage |
+|---|---|---|---|---|
+| 22/12/2026 | Mettre en œuvre le cahier des charges de la partie 3 et compléter le point d'étape du journal avant de poursuivre. | Piste retenue : utiliser les composants et utilitaires Bootstrap (navbar responsive, conteneur, tableau, badges, boutons, contrôles de formulaire, grille `md` et espacements), sans règle CSS personnalisée. | Vérifié dans le navigateur : menu mobile dépliable, lien actif, dates côte à côte à 768 px, pastilles et bouton stylés; aucun débordement horizontal à 360 px. | Bootstrap couvre les besoins de présentation demandés; il n'est pas nécessaire d'ajouter une règle dans `style.css`. |
 ---
 
 ## 4. Erreurs et corrections
