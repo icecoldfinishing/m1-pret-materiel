@@ -43,6 +43,7 @@ $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetc
             <table class="table table-striped table-hover align-middle">
                 <thead>
                     <tr>
+                        <th scope="col">Id</th>
                         <th scope="col">Référence</th>
                         <th scope="col">Désignation</th>
                         <th scope="col">État</th>
@@ -57,6 +58,7 @@ $equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetc
                 <?php else: ?>
                     <?php foreach ($equipements as $eq): ?>
                         <tr>
+                            <td><?= ($eq['id']) ?></td>
                             <td><?= ($eq['reference']) ?></td>
                             <td><?= ($eq['designation']) ?></td>
                             <?php if ($eq['etat'] === 'Disponible'): ?>
