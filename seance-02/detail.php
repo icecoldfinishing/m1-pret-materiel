@@ -19,36 +19,10 @@ if ($equipement_id) {
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="light">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Détails | Prêt de matériel</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+<?php include 'inc/header.php'; ?>
 
 <body>
-    <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
-        <div class="container">
-            <a class="navbar-brand fw-semibold" href="liste.php">Prêt de matériel</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-                aria-controls="mainNavbar" aria-expanded="false" aria-label="Basculer la navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="liste.php" aria-current="location">Équipements</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="formulaire.php">Nouveau prêt</a>
-                    </li>
-                </ul>
-                <button class="btn btn-outline-secondary btn-sm ms-lg-3" id="themeToggle" type="button"
-                    aria-pressed="false">Activer le thème sombre</button>
-            </div>
-        </div>
-    </nav>
-
+    <?php include 'inc/navbar.php'; ?>
     <main class="container my-4">
         <h1 class="h2 mb-4">Détails de l'équipement</h1>
         <?php if (empty($equipement)): ?>
@@ -90,9 +64,7 @@ if ($equipement_id) {
         <?php endif; ?>
     </main>
 
-    <footer class="border-top mt-5 py-3 text-center">
-        <p class="container mb-0 small text-body-secondary">© 2026 ITUniversity</p>
-    </footer>
+    <?php include 'inc/footer.php'; ?>
     <script src="theme.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
