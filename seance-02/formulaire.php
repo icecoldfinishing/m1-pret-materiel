@@ -16,7 +16,12 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
     $date_sortie = $_POST['date_sortie'];
     $date_retour_prevue = $_POST['date_retour_prevue'];
     $remarques = $_POST['remarques'];
-    if ( !empty($emprunteur) && !empty($email) && !empty($equipement_id) && !empty($date_sortie) && !empty($date_retour_prevue) && !empty($remarques) ) {
+    //comparaison des dates
+    if ( !empty($emprunteur) && !empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL) && !empty($equipement_id) && !empty($date_sortie) && !empty($date_retour_prevue) && !empty($remarques) ) {
+        if ($date_sortie > $date_retour_prevue) {
+            echo "<div class='alert alert-danger'>La date de sortie ne peut pas être après la date de retour prévue.</div>";
+            exit();
+        }
         $stmt = $pdo->prepare('SELECT etat FROM equipements WHERE id = ?');
         $stmt->execute([$equipement_id]);
         $etat = $stmt->fetchColumn();
