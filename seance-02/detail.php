@@ -30,19 +30,19 @@ if ($equipement_id) {
         <?php else: ?>
             <div class="card">
                 <div class="card-body">
-                    <h2 class="h4 card-title"><?= $equipement['designation']; ?></h2>
-                    <p class="card-text"><strong>Référence :</strong> <?= $equipement['reference']; ?></p>
+                    <h2 class="h4 card-title"><?= htmlspecialchars($equipement['designation']); ?></h2>
+                    <p class="card-text"><strong>Référence :</strong> <?= htmlspecialchars($equipement['reference']); ?></p>
                     <p class="card-text"><strong>État :</strong> 
                         <?php if($equipement['etat'] === 'Disponible'): ?>
-                            <span class="badge text-bg-success"><?= $equipement['etat']; ?></span>
+                            <span class="badge text-bg-success"><?= htmlspecialchars($equipement['etat']); ?></span>
                         <?php elseif($equipement['etat'] === 'En panne'): ?>
-                            <span class="badge text-bg-danger"><?= $equipement['etat']; ?></span>
+                            <span class="badge text-bg-danger"><?= htmlspecialchars($equipement['etat']); ?></span>
                         <?php else: ?>
-                            <span class="badge text-bg-secondary"><?= $equipement['etat']; ?></span>
+                            <span class="badge text-bg-secondary"><?= htmlspecialchars($equipement['etat']); ?></span>
                         <?php endif; ?>
                     </p>
                     <?php if($equipement['etat'] === 'Disponible'): ?>
-                        <a href="formulaire.php?id=<?= $equipement['id']; ?>" class="btn btn-primary me-2">Emprunter</a>
+                        <a href="formulaire.php?id=<?= htmlspecialchars($equipement['id']); ?>" class="btn btn-primary me-2">Emprunter</a>
                     <?php endif; ?>
                     <a href="liste.php" class="btn btn-primary">Retour à la liste</a>
                 </div>
@@ -55,7 +55,7 @@ if ($equipement_id) {
                 <ul class="list-group">
                     <?php foreach ($historiques as $historique): ?>
                         <li class="list-group-item"><?= htmlspecialchars($historique['emprunteur']) ?> · <?= htmlspecialchars($historique['date_sortie']) ?> → <?= htmlspecialchars($historique['date_retour_prevue']) ?>
-                            <p class="card-text"><strong>Remarques : </strong><?= nl2br(htmlspecialchars($historique['remarques'] ?? 'Aucune remarque')) ?></p>
+                            <p class="card-text"><strong>Remarques : </strong><?= nl2br(($historique['remarques'] ?? 'Aucune remarque')) ?></p>
                         </li>
                     <?php endforeach; ?>
                 </ul>

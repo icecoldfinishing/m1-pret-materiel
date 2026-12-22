@@ -52,19 +52,19 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
         <form action="#" method="post">
             <div class="mb-3">
                 <label class="form-label" for="emprunteur">Nom de l'emprunteur</label>
-                <input class="form-control" type="text" id="emprunteur" name="emprunteur" value="<?php if(!empty($emprunteur)) { echo htmlspecialchars($emprunteur); } else { echo ''; } ?>" >
+                <input class="form-control" type="text" id="emprunteur" name="emprunteur" value="<?php if(!empty($emprunteur)) { echo ($emprunteur); } else { echo ''; } ?>" >
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="email">E-mail</label>
-                <input class="form-control" type="email" id="email" name="email" value="<?php if(!empty($email)) { echo htmlspecialchars($email); } else { echo ''; } ?>" >
+                <input class="form-control" type="email" id="email" name="email" value="<?php if(!empty($email)) { echo ($email); } else { echo ''; } ?>" >
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="equipement">Équipement</label>
                 <select class="form-select" id="equipement" name="equipement">
                     <?php foreach ($equipements as $eq): ?>
-                        <option value="<?= htmlspecialchars($eq['id']) ?>" <?= $eq['id'] == $equipement_id ? 'selected' : '' ?>><?= htmlspecialchars($eq['designation']) ?></option>
+                        <option value="<?= htmlspecialchars($eq['id']) ?>" <?= htmlspecialchars($eq['id']) == $equipement_id ? 'selected' : '' ?>><?= htmlspecialchars($eq['designation']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -72,17 +72,17 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="row g-3 mb-3">
                 <div class="col-12 col-md-6">
                     <label class="form-label" for="date_sortie">Date de sortie</label>
-                    <input class="form-control" type="date" id="date_sortie" name="date_sortie" value="<?php if(!empty($date_sortie)) { echo htmlspecialchars($date_sortie); } else { echo ''; } ?>" >
+                    <input class="form-control" type="date" id="date_sortie" name="date_sortie" value="<?php if(!empty($date_sortie)) { echo ($date_sortie); } else { echo ''; } ?>" >
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label" for="date_retour_prevue">Retour prévu</label>
-                    <input class="form-control" type="date" id="date_retour_prevue" name="date_retour_prevue" value="<?php if(!empty($date_retour_prevue)) { echo htmlspecialchars($date_retour_prevue); } else { echo ''; } ?>" >
+                    <input class="form-control" type="date" id="date_retour_prevue" name="date_retour_prevue" value="<?php if(!empty($date_retour_prevue)) { echo ($date_retour_prevue); } else { echo ''; } ?>" >
                 </div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="remarques">Remarques</label>
-                <textarea class="form-control" id="remarques" name="remarques" rows="3"><?php if(!empty($remarques)) { echo htmlspecialchars($remarques); } else { echo ''; } ?></textarea>
+                <textarea class="form-control" id="remarques" name="remarques" rows="3"><?php if(!empty($remarques)) { echo ($remarques); } else { echo ''; } ?></textarea>
             </div>
 
             <button class="btn btn-primary" type="submit">Enregistrer le prêt</button>
