@@ -6,7 +6,7 @@
 | **Nom et prénom** | RAJAONARIVELO Amboara Rohy Fifaliana |
 | **Date** | 21/12/2026 |
 | **Durée réelle** | |
-| **Dépôt public** | https://github.com/icecoldfinishing/harmonisation_competences |
+| **Dépôt public** | https://github.com/icecoldfinishing/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-01/journal-seance-01.md` |
 | **Dernier commit** | |
 
