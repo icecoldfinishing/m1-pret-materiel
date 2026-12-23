@@ -1,5 +1,4 @@
 <?php
-    define ('RACINE', '/seance-03/public');
-    define ('DB_FILE', __DIR__ . '/../data/pret.sqlite');
-    define ('NOM_APPLICATION', 'Prêt de matériel');
-?>
+define('RACINE', dirname(__DIR__));
+define('DB_FILE', RACINE . '/data/pret.sqlite');
+define('NOM_APPLICATION', 'Prêt de matériel');
