@@ -14,4 +14,4 @@ $code = http_response_code() ?? 200;
 
 // Journaliser la requête
 $logMessage = date('Y-m-d H:i:s') . ' - ' . $_SERVER['REQUEST_METHOD'] . ' - ' . chemin_courant() . ' - ' . $code . "\n";
-file_put_contents('./data/acces.log', $logMessage, FILE_APPEND);
+file_put_contents('../data/acces.log', $logMessage, FILE_APPEND);
