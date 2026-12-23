@@ -1,3 +1,9 @@
+<?php
+    /**  @var array $equipements */
+    /**  @var array $valeurs */
+    /**  @var array $erreurs */
+    //Après un prêt enregistré ou un retour, afficher un message (« Prêt enregistré ») une seule fois, grâce à la session PHP
+?>
 <main class="container my-4">
     <h1 class="h2 mb-4">Nouveau prêt</h1>
     <?php if ($erreurs !== []): ?>

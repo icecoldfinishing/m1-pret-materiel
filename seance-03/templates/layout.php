@@ -1,3 +1,8 @@
+<?php
+    /**  @var string $titre */
+    /**  @var string $cheminActuel */
+    /**  @var string $contenu */
+?>
 <!DOCTYPE html>
 <html lang="fr" data-bs-theme="light">
 

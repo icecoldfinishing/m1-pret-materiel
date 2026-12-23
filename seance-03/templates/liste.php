@@ -1,3 +1,12 @@
+<?php
+    /**  @var array $equipements */
+    /**  @var string $recherche */
+    /**  @var string $tri */
+    /**  @var string $sens */
+    /**  @var int $page */
+    /**  @var int $pages */
+    /**  @var int $total */
+?>
 <main class="container my-4">
     <h1 class="h2 mb-4">Équipements</h1>
     <form method="get" action="<?= e(url('/equipements')) ?>" class="mb-3">

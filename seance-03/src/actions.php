@@ -250,3 +250,14 @@ function action_retour(int $id): void
     $_SESSION['success_message'] = 'Le retour du prêt a été enregistré.';
     rediriger('/equipements/' . (int) $pret['equipement_id']);
 }
+
+function action_redirection_liste(): void
+{
+    header('Location: /equipements', true, 301);
+    exit;
+}
+function action_redirection_detail(): void
+{
+    header('Location: /formulaires', true, 301);
+    exit;
+}

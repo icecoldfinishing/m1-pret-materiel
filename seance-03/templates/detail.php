@@ -1,3 +1,7 @@
+<?php
+    /**  @var array $equipement */
+    /**  @var array $prets */
+?>
 <main class="container my-4">
     <p class="mb-3"><a href="<?= e(url('/equipements')) ?>">← Retour à la liste</a></p>
     <section class="card">

@@ -1,3 +1,7 @@
+<?php
+    /**  @var array $etats */
+    /**  @var array $nombre */
+?>
 <main class="container my-4">
     <h1 class="h2 mb-4">Tableau de bord</h1>
     <div class="row g-3">
