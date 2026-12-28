@@ -49,6 +49,17 @@ class Pret
         ) {
             $erreurs[] = 'La date de retour doit être égale ou postérieure à la date de sortie.';
         }
+        if ($erreurs === []) {
+            $dateSortie = \DateTimeImmutable::createFromFormat('!Y-m-d', $valeurs['date_sortie']);
+            $dateRetour = \DateTimeImmutable::createFromFormat('!Y-m-d', $valeurs['date_retour_prevue']);
+            if (
+                $dateSortie instanceof \DateTimeImmutable &&
+                $dateRetour instanceof \DateTimeImmutable &&
+                $dateRetour > $dateSortie->modify('+14 days')
+            ) {
+                $erreurs[] = 'La durée d’un prêt ne peut pas dépasser 14 jours.';
+            }
+        }
         if (
             $erreurs === [] &&
             !Equipement::estDisponible((int) $valeurs['equipement'])

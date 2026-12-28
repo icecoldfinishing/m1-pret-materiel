@@ -36,8 +36,8 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 | | 1 | | | |
 | | 2 | | | |
 | | 3 | | | |
-| | 4 | | | |
-| | 5 | | | |
+| — | 4 | Création d’une base temporaire et vérification des modèles. | Isoler les essais de la base réelle. | `tests/modeles.php` définit `DB_FILE` avant la configuration et supprime la base après les tests. |
+| — | 5 | Ajout de la limite de 14 jours et audit des dépendances MVC. | Tester aussi la limite exacte. | 14 jours sont acceptés, 15 jours sont refusés; les audits ne trouvent aucune dépendance interdite. |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -56,11 +56,11 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 **Partie 4 : quelles parties de l'application restent impossibles à tester ainsi, et pourquoi ?**
 
-> Réponse :
+> Les routes, les réponses HTTP et le rendu des vues ne sont pas testés ici. Le script appelle les modèles directement, sans requête HTTP ni navigateur.
 
 **Partie 5 : combien de fichiers la règle des 14 jours a-t-elle demandé de modifier, et lesquels ? Comment se compare l'effort avec celui de la séance 2 ?**
 
-> Réponse :
+> Deux fichiers dans `seance-04` : `app/Models/Pret.php` pour la règle et `tests/modeles.php` pour les cas limites. En séance 2, j’aurais ajouté le contrôle dans `formulaire.php`, où le traitement POST était déjà écrit.
 
 ---
 
@@ -68,19 +68,19 @@ Notez aussi lesquelles des trois limites de la séance 3 la séance 4 doit trait
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| Nombre de vérifications écrites et nombre réussies | | |
-| `grep -rn "Database" app/Controllers app/Views` | | |
-| `grep -rnE "echo|<html|<div" app/Models` | | |
-| `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | | |
-| Routes de la séance 3 conservées (codes 200, 404, 405, 302) | | |
+| Nombre de vérifications écrites et nombre réussies | 14 vérifications, 14 réussies (`php tests/modeles.php`) | Oui |
+| `grep -rn "Database" app/Controllers app/Views` | Aucun résultat | Oui |
+| `grep -rnE "echo|<html|<div" app/Models` | Aucun résultat | Oui |
+| `grep -rnE "\$_GET|\$_POST" app/Models app/Views` | Aucun résultat | Oui |
+| Routes de la séance 3 conservées (codes 200, 404, 405, 302) | 200, 404, 405 et redirection 303; le code du projet est 303, pas 302 | Oui, avec le code prévu par l’application |
 
 ---
 
 ## 4. Expérience A de la partie 5 : modifier une règle de gestion
 
-- **Règle ajoutée (durée maximale de 14 jours) et fichiers modifiés** :
-- **Même modification dans la séance 2 : fichiers concernés** :
-- **Conclusion sur la séparation des responsabilités** :
+- **Règle ajoutée (durée maximale de 14 jours) et fichiers modifiés** : maximum 14 jours dans `app/Models/Pret.php`; tests de la limite dans `tests/modeles.php`.
+- **Même modification dans la séance 2 : fichiers concernés** : `formulaire.php`, qui traitait déjà la validation du POST.
+- **Conclusion sur la séparation des responsabilités** : la règle est dans le modèle; le contrôleur n’a pas eu besoin de changer.
 
 ---
 

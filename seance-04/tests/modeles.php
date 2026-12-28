@@ -55,6 +55,14 @@ try {
     ];
     verifier(Pret::valider($valeurs) === [], 'valider() accepte un prêt valide');
 
+    $limite14Jours = $valeurs;
+    $limite14Jours['date_retour_prevue'] = '2027-01-11';
+    verifier(Pret::valider($limite14Jours) === [], 'valider() accepte un prêt de 14 jours');
+
+    $depassement14Jours = $valeurs;
+    $depassement14Jours['date_retour_prevue'] = '2027-01-12';
+    verifier(Pret::valider($depassement14Jours) !== [], 'valider() refuse un prêt de plus de 14 jours');
+
     $emailInvalide = $valeurs;
     $emailInvalide['email'] = 'adresse-invalide';
     verifier(Pret::valider($emailInvalide) !== [], 'valider() refuse un e-mail invalide');
