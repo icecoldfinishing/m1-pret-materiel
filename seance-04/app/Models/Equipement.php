@@ -5,10 +5,6 @@ use App\Core\Database;
 
 class Equipement
 {
-    /**
-     * @param int $id
-     * @return array|false
-     */
     public static function trouver(int $id): array|false
     {
         $stmt = Database::connexion()->prepare('SELECT * FROM equipements WHERE id = :id');
@@ -16,31 +12,96 @@ class Equipement
         return $stmt->fetch();
     }
 
-    public static function tous(): array
+    public static function tous(
+        string $recherche = '',
+        string $tri = 'reference',
+        string $sens = 'ASC',
+        int $page = 1,
+        int $parPage = 10
+    ): array
     {
-        $stmt = Database::connexion()->query('SELECT * FROM equipements');
+        $colonnes = [
+            'reference' => 'reference',
+            'designation' => 'designation',
+            'etat' => 'etat',
+        ];
+        $colonneSql = $colonnes[$tri] ?? 'reference';
+        $sensSql = strtoupper($sens) === 'DESC' ? 'DESC' : 'ASC';
+        $where = '';
+        $parametres = [];
+
+        if ($recherche !== '') {
+            $where = ' WHERE reference LIKE :reference OR designation LIKE :designation OR etat LIKE :etat';
+            $motif = '%' . $recherche . '%';
+            $parametres = [
+                ':reference' => $motif,
+                ':designation' => $motif,
+                ':etat' => $motif,
+            ];
+        }
+
+        $sql = 'SELECT * FROM equipements' . $where
+            . ' ORDER BY ' . $colonneSql . ' ' . $sensSql
+            . ' LIMIT :limite OFFSET :decalage';
+        $stmt = Database::connexion()->prepare($sql);
+        foreach ($parametres as $nom => $valeur) {
+            $stmt->bindValue($nom, $valeur, \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limite', $parPage, \PDO::PARAM_INT);
+        $stmt->bindValue(':decalage', ($page - 1) * $parPage, \PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll();
+    }
+
+    public static function compte(string $recherche = ''): int
+    {
+        $where = '';
+        $parametres = [];
+        if ($recherche !== '') {
+            $where = ' WHERE reference LIKE :reference OR designation LIKE :designation OR etat LIKE :etat';
+            $motif = '%' . $recherche . '%';
+            $parametres = [
+                ':reference' => $motif,
+                ':designation' => $motif,
+                ':etat' => $motif,
+            ];
+        }
+        $stmt = Database::connexion()->prepare('SELECT COUNT(*) FROM equipements' . $where);
+        foreach ($parametres as $nom => $valeur) {
+            $stmt->bindValue($nom, $valeur, \PDO::PARAM_STR);
+        }
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
     }
 
     public static function disponibles(): array
     {
-        $stmt = Database::connexion()->query('SELECT * FROM equipements WHERE disponible = 1');
+        $stmt = Database::connexion()->query(
+            "SELECT id, reference, designation FROM equipements WHERE etat = 'Disponible' ORDER BY reference"
+        );
         return $stmt->fetchAll();
     }
-    
+
     public static function estDisponible(int $id): bool
     {
-        $stmt = Database::connexion()->prepare('SELECT disponible FROM equipements WHERE id = :id');
+        $stmt = Database::connexion()->prepare(
+            "SELECT id FROM equipements WHERE id = :id AND etat = 'Disponible'"
+        );
         $stmt->execute([':id' => $id]);
-        $result = $stmt->fetch();
-        return $result && (bool)$result['disponible'];
+        return $stmt->fetch() !== false;
     }
 
-    
-    public static function decompte(): int
+    public static function decompte(): array
     {
-        $stmt = Database::connexion()->query('SELECT etat, COUNT(*) as total FROM equipements group by etat');
-        $result = $stmt->fetch();
-        return (int)$result['total'];
+        $comptages = Database::connexion()->query(
+            'SELECT etat, COUNT(*) AS total FROM equipements GROUP BY etat'
+        )->fetchAll();
+        $etats = ['Disponible' => 0, 'Prêté' => 0, 'En panne' => 0];
+        foreach ($comptages as $comptage) {
+            if (array_key_exists($comptage['etat'], $etats)) {
+                $etats[$comptage['etat']] = (int) $comptage['total'];
+            }
+        }
+        return $etats;
     }
 }
