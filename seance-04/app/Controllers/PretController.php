@@ -8,6 +8,11 @@ use App\Models\Equipement;
 
 class PretController extends Controller
 {
+    public function retards(): void
+    {
+        $this->vue('retards', ['prets' => Pret::enRetard()], 'Prêts en retard');
+    }
+
     public function formulaire(): void
     {
         $selection = $this->request->get('equipement');

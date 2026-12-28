@@ -40,6 +40,12 @@
                             href="<?= e(url('/prets/nouveau')) ?>"
                             <?= $formulaireActif ? 'aria-current="page"' : '' ?>>Nouveau prêt</a>
                     </li>
+                    <li class="nav-item">
+                        <?php $retardsActif = $cheminActuel === '/prets/retards'; ?>
+                        <a class="nav-link <?= $retardsActif ? 'active' : '' ?>"
+                            href="<?= e(url('/prets/retards')) ?>"
+                            <?= $retardsActif ? 'aria-current="page"' : '' ?>>Prêts en retard</a>
+                    </li>
                 </ul>
                 <button class="btn btn-outline-secondary btn-sm ms-lg-3" id="themeToggle" type="button"
                     aria-pressed="false">Activer le thème sombre</button>

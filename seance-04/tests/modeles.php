@@ -71,6 +71,26 @@ try {
     $equipementPrete['equipement'] = '2';
     verifier(Pret::valider($equipementPrete) !== [], 'valider() refuse un équipement déjà prêté');
 
+    $pdo = Database::connexion();
+    $dateSortieTest = new DateTimeImmutable('today')->modify('-10 days')->format('Y-m-d');
+    $dateHier = new DateTimeImmutable('today')->modify('-1 day')->format('Y-m-d');
+    $dateDemain = new DateTimeImmutable('today')->modify('+1 day')->format('Y-m-d');
+    $ajoutPretTest = $pdo->prepare(
+        'INSERT INTO prets (equipement_id, emprunteur, email, date_sortie, date_retour_prevue, date_retour_effective)
+         VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    $ajoutPretTest->execute([1, 'EnRetardTest', 'retard@example.com', $dateSortieTest, $dateHier, null]);
+    $ajoutPretTest->execute([3, 'AHeureTest', 'a-heure@example.com', $dateSortieTest, $dateDemain, null]);
+    $ajoutPretTest->execute([3, 'DejaRenduTest', 'rendu@example.com', $dateSortieTest, $dateHier, date('Y-m-d')]);
+    $pretsEnRetard = Pret::enRetard();
+    $emprunteursEnRetard = array_column($pretsEnRetard, 'emprunteur');
+    verifier(in_array('EnRetardTest', $emprunteursEnRetard, true), 'enRetard() retourne un prêt non rendu en retard');
+    verifier(
+        !in_array('AHeureTest', $emprunteursEnRetard, true)
+            && !in_array('DejaRenduTest', $emprunteursEnRetard, true),
+        'enRetard() exclut un prêt à rendre et un prêt déjà rendu'
+    );
+
     verifier(Pret::enregistrer($valeurs), 'enregistrer() ajoute un prêt');
     verifier(!Equipement::estDisponible(1), 'enregistrer() marque l’équipement comme prêté');
 
@@ -83,6 +103,12 @@ try {
     ++$echecs;
     fwrite(STDERR, 'ÉCHEC - ' . $erreur->getMessage() . "\n");
 } finally {
+    if (isset($ajoutPretTest)) {
+        $ajoutPretTest = null;
+    }
+    if (isset($pdo)) {
+        $pdo = null;
+    }
     if (class_exists(Database::class, false)) {
         $connexion = new ReflectionProperty(Database::class, 'pdo');
         $connexion->setValue(null, null);
