@@ -52,7 +52,18 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 **Partie 4 : quelle conclusion tirez-vous du tableau de comparaison : fonctions prises en charge par le micro-framework, et éléments restant à votre charge ?**
 
-> Réponse :
+| Fonction | Séance 4 (code écrit par vous) | Séance 5 (Flight) | Lignes supprimées, estimation |
+|---|---|---|---:|
+| Lecture de la méthode et du chemin | `Request::methode()` et `chemin()` lisaient `$_SERVER` et normalisaient l’URL. | `Flight::request()` fournit la méthode et l’URL. | ≈ 12 |
+| Correspondance des routes | `Router::repartir()` parcourait les routes et testait les motifs. | `Flight::route()` déclare les routes; Flight les distribue. | ≈ 25 |
+| Paramètres d’URL | Le routeur capturait puis convertissait les identifiants. | `@id:[0-9]+`; le contrôleur reçoit la chaîne et la convertit. | ≈ 4 |
+| Lecture de GET et POST | `Request::get()` et `post()` lisaient les tableaux globaux. | Flight expose les propriétés `query` et `data`. | ≈ 8 |
+| Rendu des vues | `Controller::vue()` préparait les variables et incluait les fichiers. | `Flight::render()` rend les gabarits; `afficher()` assemble le contenu et le layout. | ≈ 8 |
+| Réponses 404 et 405 | Le routeur choisissait le code et appelait le contrôleur d’erreur. | Flight traite 405; `Flight::map('notFound', ...)` affiche notre page 404. | ≈ 12 |
+| Redirection | `Controller::rediriger()` construisait l’en-tête et arrêtait le script. | `Flight::redirect()` fait la redirection. | ≈ 5 |
+| Chargement des classes | `app/autoload.php` traduisait le namespace en chemin. | Composer charge les classes avec PSR-4. | ≈ 10 |
+
+> Flight prend en charge le routage, la requête, le rendu et les réponses HTTP courantes. Je garde les modèles, le SQL, la validation, les règles de prêt et les gabarits.
 
 **Partie 5 : quelle différence de comportement avec votre routeur de la séance 4 ? Qu'apporte la lecture du code source par rapport à la documentation ?**
 
