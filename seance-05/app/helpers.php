@@ -38,3 +38,17 @@ function afficher(string $gabarit, array $donnees = [], string $titre = NOM_APPL
         'cheminActuel' => $cheminActuel,
     ]);
 }
+
+function lire_requete($donnees, string $cle): string
+{
+    $valeur = $donnees->$cle ?? '';
+    return is_scalar($valeur) ? trim((string) $valeur) : '';
+}
+
+function erreur(int $code, string $message): never
+{
+    Flight::response()->status($code);
+    http_response_code($code);
+    afficher('erreur', ['code' => $code, 'message' => $message], 'Erreur ' . $code);
+    exit;
+}

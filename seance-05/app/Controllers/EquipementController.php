@@ -10,13 +10,14 @@ class EquipementController
 {
     public function liste(): void
     {
-        $recherche = trim((string) (Flight::request()->query->q ?? ''));
-        $triDemande = trim((string) (Flight::request()->query->tri ?? ''));
+        $requete = Flight::request()->query;
+        $recherche = lire_requete($requete, 'q');
+        $triDemande = lire_requete($requete, 'tri');
         $colonnes = ['reference', 'designation', 'etat'];
-        $tri = in_array($triDemande, $colonnes, true) ? $triDemande : 'reference';
-        $sensDemande = trim((string) (Flight::request()->query->sens ?? ''));
+        $tri = \in_array($triDemande, $colonnes, true) ? $triDemande : 'reference';
+        $sensDemande = lire_requete($requete, 'sens');
         $sens = strtoupper($sensDemande) === 'DESC' ? 'DESC' : 'ASC';
-        $pageDemandee = trim((string) (Flight::request()->query->page ?? '1'));
+        $pageDemandee = lire_requete($requete, 'page') ?: '1';
         $page = max(1, (int) $pageDemandee);
         $parPage = 10;
 
@@ -41,9 +42,7 @@ class EquipementController
         $id = (int) $id;
         $equipement = Equipement::trouver($id);
         if (!$equipement) {
-            http_response_code(404);
-            afficher('erreur', ['code' => 404, 'message' => 'Équipement introuvable.'], 'Erreur 404');
-            return;
+            erreur(404, 'Équipement introuvable.');
         }
         afficher('detail', [
             'equipement' => $equipement,
