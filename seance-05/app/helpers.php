@@ -22,3 +22,19 @@ function url(string $chemin = '/', array $parametres = []): string
     }
     return $parametres === [] ? $adresse : $adresse . '?' . http_build_query($parametres);
 }
+
+function afficher(string $gabarit, array $donnees = [], string $titre = NOM_APPLICATION): void
+{
+    ob_start();
+    Flight::render($gabarit, $donnees);
+    $contenu = ob_get_clean();
+
+    $cheminActuel = parse_url(Flight::request()->url, PHP_URL_PATH) ?: '/';
+    $cheminActuel = $cheminActuel === '/' ? '/' : rtrim($cheminActuel, '/');
+
+    Flight::render('layout', [
+        'contenu' => $contenu,
+        'titre' => $titre,
+        'cheminActuel' => $cheminActuel,
+    ]);
+}

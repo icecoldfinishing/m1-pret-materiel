@@ -2,13 +2,12 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
 use App\Models\Equipement;
 
-class AccueilController extends Controller
+class AccueilController
 {
     public function index(): void
     {
-        $this->vue('accueil', ['etats' => Equipement::decompte()], 'Accueil');
+        afficher('accueil', ['etats' => Equipement::decompte()], 'Accueil');
     }
 }

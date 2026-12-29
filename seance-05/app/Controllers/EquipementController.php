@@ -2,27 +2,29 @@
 
 namespace App\Controllers;
 
-use App\Core\Controller;
 use App\Models\Equipement;
 use App\Models\Pret;
+use Flight;
 
-class EquipementController extends Controller
+class EquipementController
 {
     public function liste(): void
     {
-        $recherche = $this->request->get('q');
-        $triDemande = $this->request->get('tri');
+        $recherche = trim((string) (Flight::request()->query->q ?? ''));
+        $triDemande = trim((string) (Flight::request()->query->tri ?? ''));
         $colonnes = ['reference', 'designation', 'etat'];
         $tri = in_array($triDemande, $colonnes, true) ? $triDemande : 'reference';
-        $sens = strtoupper($this->request->get('sens')) === 'DESC' ? 'DESC' : 'ASC';
-        $page = max(1, (int) ($this->request->get('page') ?: 1));
+        $sensDemande = trim((string) (Flight::request()->query->sens ?? ''));
+        $sens = strtoupper($sensDemande) === 'DESC' ? 'DESC' : 'ASC';
+        $pageDemandee = trim((string) (Flight::request()->query->page ?? '1'));
+        $page = max(1, (int) $pageDemandee);
         $parPage = 10;
 
         $total = Equipement::compte($recherche);
         $pages = max(1, (int) ceil($total / $parPage));
         $page = min($page, $pages);
 
-        $this->vue('liste', [
+        afficher('liste', [
             'equipements' => Equipement::tous($recherche, $tri, $sens, $page, $parPage),
             'recherche' => $recherche,
             'tri' => $tri,
@@ -34,13 +36,16 @@ class EquipementController extends Controller
         ], 'Équipements');
     }
 
-    public function detail(int $id): void
+    public function detail(string $id): void
     {
+        $id = (int) $id;
         $equipement = Equipement::trouver($id);
         if (!$equipement) {
-            $this->erreur(404, 'Équipement introuvable.');
+            http_response_code(404);
+            afficher('erreur', ['code' => 404, 'message' => 'Équipement introuvable.'], 'Erreur 404');
+            return;
         }
-        $this->vue('detail', [
+        afficher('detail', [
             'equipement' => $equipement,
             'prets' => Pret::deEquipement($id),
         ], $equipement['designation']);
