@@ -67,7 +67,7 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 
 **Partie 5 : quelle différence de comportement avec votre routeur de la séance 4 ? Qu'apporte la lecture du code source par rapport à la documentation ?**
 
-> Réponse :
+> Au test, le résultat est le même qu'en séance 4 : 405 si la méthode ne convient pas, et 303 après la création d'un prêt. La différence est que Flight gère ces réponses lui-même. En lisant son code, j'ai retrouvé où il décide ces statuts.
 
 ---
 
@@ -80,17 +80,17 @@ Rappelez les trois éléments de code écrits à la main que vous aviez notés �
 | `GET /equipements/abc` | | |
 | `GET /equipements/999` | | |
 | `POST /prets/nouveau` avec des données invalides | | |
-| `POST /prets/nouveau` avec des données valides (code de redirection) | | |
-| `GET /prets/3/retour` (route déclarée en POST seulement) | | |
+| `POST /prets/nouveau` avec des données valides (code de redirection) | 303, redirection vers `/equipements/1` | Oui |
+| `GET /prets/3/retour` (route déclarée en POST seulement) | 405 Method Not Allowed | Oui |
 | `php tests/modeles.php` | | |
 
 ---
 
 ## 4. Expérience de la partie 5 : lire le code de Flight
 
-- **Fichier et ligne où `@id:[0-9]+` devient une expression régulière** :
-- **Code obtenu pour `GET /prets/3/retour` et endroit du code source qui le décide** :
-- **Code de redirection par défaut de Flight, comparé à celui de la séance 4** :
+- **Fichier et ligne où `@id:[0-9]+` devient une expression régulière** : `vendor/flightphp/core/flight/net/Route.php:151`; le paramètre nommé est transformé en groupe regex.
+- **Code obtenu pour `GET /prets/3/retour` et endroit du code source qui le décide** : 405. `Router.php:283` repère le chemin avec une méthode différente; `Engine.php:702` appelle `methodNotFound()`, qui fixe 405 dans `Engine.php:912`.
+- **Code de redirection par défaut de Flight, comparé à celui de la séance 4** : 303 dans `Engine.php:928`; séance 4 utilisait aussi 303.
 
 ---
 
