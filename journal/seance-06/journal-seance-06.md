@@ -5,10 +5,10 @@
 | **Numéro ETU** | ETU003295 |
 | **Nom et prénom** | RAJAONARIVELO Amboara Rohy Fifaliana |
 | **Date** | 30/12/2026 |
-| **Durée réelle** | |
+| **Durée réelle** | 3 h 5 |
 | **Dépôt public** | https://github.com/icecoldfinishing/m1-pret-materiel |
 | **Chemin de ce journal** | `journal/seance-06/journal-seance-06.md` |
-| **Dernier commit** | |
+| **Dernier commit** | 06c3629 |
 | **Système et version de Docker** | Windows, Docker CLI 27.5.1 |
 
 ---
@@ -19,11 +19,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Lancer et arrêter un conteneur | ☐ | ☐ | ☐ | ☐ |
-| Lire un `Dockerfile` | ☐ | ☐ | ☐ | ☐ |
-| Écrire un fichier Docker Compose | ☐ | ☐ | ☐ | ☐ |
-| Utiliser un volume pour conserver des données | ☐ | ☐ | ☐ | ☐ |
-| Configurer une application par variables d'environnement | ☐ | ☐ | ☐ | ☐ |
+| Lancer et arrêter un conteneur | ☐ | ☐ | ☒ | ☐ |
+| Lire un `Dockerfile` | ☐ | ☐ | ☒ | ☐ |
+| Écrire un fichier Docker Compose | ☐ | ☐ | ☒ | ☐ |
+| Utiliser un volume pour conserver des données | ☐ | ☒ | ☐ | ☐ |
+| Configurer une application par variables d'environnement | ☐ | ☒ | ☐ | ☐ |
 
 Notez le résultat de `docker --version` et de `docker run hello-world`, ou le message d'erreur exact en cas d'échec.
 
@@ -41,7 +41,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 | 10:05–10:55 | 3 | Ajout de `DB_FILE` et du volume Compose; création d’un prêt puis vérification après redémarrage. | Le port 8080 est déjà utilisé par Apache sur la machine. | J’ai vérifié le service Compose sur 8081; le prêt est resté présent dans le volume nommé après `docker compose down`. |
 | 11:00–11:25 | 4 | Comparaison de la base avec volume, après `down -v`, puis sans volume. | Je voulais éviter d’effacer les données du volume de la partie 3. | Essais dans un projet Compose temporaire; le volume de la partie 3 est resté intact. |
 | 11:25–11:40 | 5 | Reconstruction de l’image sans changement, puis après modification d’une vue et de `composer.json`. | Les fichiers de mesure dans le contexte Docker faussaient d’abord le cache. | Relance dans une copie temporaire, avec les journaux de build hors du contexte Docker. |
-| | 6 | | | |
+| 11:40–12:05 | 6, défi C | Configuration d’Apache et du conteneur pour fonctionner avec l’utilisateur `www-data`; test de la lecture et de l’écriture en base. | Un utilisateur sans privilège ne peut pas écouter sur le port 80. | Apache écoute sur le port 8080 du conteneur; les dossiers de données et d’exécution sont accessibles à `www-data`. |
 
 ### Questions posées par le TP
 
@@ -54,6 +54,13 @@ Résultats : `hello-world` affiche « Hello from Docker! ». L’image `php:8.3-
 **Partie 2 : pourquoi copier `composer.json` et `composer.lock` avant le reste du code ? Que se passe-t-il à la deuxième construction sans modification ? Pourquoi Apache sert-il `public/` et pas la racine du projet ?**
 
 > `composer.json` et `composer.lock` sont copiés avant le code pour garder en cache l’installation des dépendances quand seul le code change. Sans changement, Docker réutilise les couches déjà construites. Apache sert `public/` pour exposer le point d’entrée de l’application plutôt que les fichiers du projet.
+>
+> Explication des fichiers fournis et adaptés :
+> - Dans `apache.conf`, `PidFile` et `Mutex` mettent les fichiers d’exécution dans `/tmp`, accessible à `www-data`. La section `Directory` vise `public/`; `AllowOverride None` désactive les règles `.htaccess`, `Require all granted` autorise les requêtes et `FallbackResource` renvoie les routes vers `index.php`.
+> - Dans `entrypoint.sh`, `#!/bin/sh` choisit l’interpréteur, `set -e` arrête le script en cas d’erreur et `cd` choisit le dossier du projet. Le test vérifie si le chemin donné par `DB_FILE` (ou sa valeur par défaut) existe; si la base manque, `php init.php` l’initialise. `exec "$@"` remplace le script par la commande Apache.
+> - Dans le `Dockerfile`, `FROM` choisit l’image PHP 8.3 avec Apache. `ENV` définit la racine publique; les commandes `sed` configurent Apache pour cette racine et le port 8080. `COPY` installe `apache.conf`, puis `a2enconf` active cette configuration. `apt-get` installe Git et unzip et supprime les listes de paquets; Composer est copié depuis son image officielle.
+> - `WORKDIR` fixe le dossier de travail. Les fichiers Composer sont copiés puis `composer install` installe les dépendances sans scripts ni autoloader avant que le code soit copié, ce qui aide le cache. `composer dump-autoload --optimize` génère l’autoloader optimisé. Les commandes suivantes créent les dossiers requis et en donnent l’accès à `www-data`. Le script est copié puis rendu exécutable. `USER` lance le service sans privilèges, `EXPOSE` documente le port interne 8080, `ENTRYPOINT` exécute le script d’initialisation et `CMD` fournit la commande Apache par défaut.
+> - `.dockerignore` exclut Git, `vendor/`, les bases SQLite locales, le Dockerfile et les fichiers Compose du contexte de construction.
 
 **Partie 3 : pourquoi la configuration vient-elle de l'environnement plutôt que du code ? Quelle différence entre `docker compose down` et `docker compose down -v` ?**
 
@@ -73,7 +80,7 @@ Résultats : `hello-world` affiche « Hello from Docker! ». L’image `php:8.3-
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| `docker compose up --build` : application accessible sur `http://localhost:8080` | 8080 est déjà occupé; vérifiée sur 8081 avec `docker compose run` | Partiel |
+| `docker compose up --build` : application accessible sur `http://localhost:8080` | Démarrage avec la configuration par défaut; `/`, `/equipements` et `/api/equipements` répondent 200. | Oui |
 | Logs du premier démarrage : création de la base | « Première exécution : création de la base » puis 4 équipements créés | Oui |
 | Logs d'un second démarrage : pas de recréation | Le message de création n’apparaît plus | Oui |
 | Prêt créé, puis `docker compose down` et `docker compose up` : prêt présent ? | Le prêt est toujours présent après `docker compose down` et le lancement d’un nouveau conteneur Compose | Oui |
@@ -108,13 +115,43 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : Partie 6, défi C, niveau 3.
+- **Essai seul avant le prompt (durée, résultat)** : J’ai vérifié que l’image Apache démarrait comme `root` et que le conteneur écoutait sur le port 80.
+- **Prompt envoyé** : Faire fonctionner l’application dans le conteneur avec un utilisateur sans privilèges et relever les limites.
+- **Réponse retenue (résumé)** : Lancer Apache sous `www-data`, utiliser un port supérieur à 1024 et rendre les dossiers nécessaires accessibles à cet utilisateur.
+- **Réponse rejetée ou modifiée, avec la raison** : J’ai remplacé `runuser` dans le script d’entrée; le conteneur étant déjà `www-data`, il n’a pas besoin de changer d’utilisateur.
+- **Vérification effectuée (documentation, test, relecture du code)** : L’image indique `www-data`; les requêtes donnent 200 et 303, et `www-data` peut écrire dans le volume SQLite.
+- **Apprentissage (une phrase, avec vos mots)** : Un conteneur non root demande aussi de vérifier les ports et les droits des dossiers.
+
+### Échange n° 3
+
+- **Partie / niveau** : Partie 1, niveau 1.
+- **Essai seul avant le prompt (durée, résultat)** : J’ai lancé les premières commandes; les tests ne pouvaient pas trouver les dépendances avant l’installation.
+- **Prompt envoyé** : Exécuter les tests du projet dans des conteneurs Composer et PHP.
+- **Réponse retenue (résumé)** : Installer les dépendances dans un conteneur Composer, puis lancer les tests dans `php:8.3-cli`.
+- **Réponse rejetée ou modifiée, avec la raison** : J’ai relancé les tests après l’installation plutôt que de modifier les modèles.
+- **Vérification effectuée (documentation, test, relecture du code)** : `hello-world` a fonctionné et les 16 vérifications des modèles ont réussi dans le conteneur.
+- **Apprentissage (une phrase, avec vos mots)** : Le conteneur fournit un environnement PHP isolé de celui de Windows.
+
+### Échange n° 4
+
+- **Partie / niveau** : Parties 2 et 3, niveaux 1 et 2.
+- **Essai seul avant le prompt (durée, résultat)** : J’ai préparé les fichiers Docker et essayé de construire puis démarrer l’application.
+- **Prompt envoyé** : Construire l’image Apache/PHP et brancher le chemin de base sur `DB_FILE` et un volume Compose.
+- **Réponse retenue (résumé)** : Séparer les dépendances du code dans le Dockerfile et garder la base dans un volume nommé.
+- **Réponse rejetée ou modifiée, avec la raison** : J’ai corrigé les fins de ligne du script pour Linux et conservé la valeur par défaut de `DB_FILE` pour le lancement hors Docker.
+- **Vérification effectuée (documentation, test, relecture du code)** : L’image répond sur les routes testées; les tests passent et le prêt est conservé après `down` puis redémarrage.
+- **Apprentissage (une phrase, avec vos mots)** : Le volume conserve la base même si le conteneur est remplacé.
+
+### Échange n° 5
+
+- **Partie / niveau** : Partie 4, niveau 2.
+- **Essai seul avant le prompt (durée, résultat)** : J’ai comparé le comportement attendu du volume avec le fichier Compose.
+- **Prompt envoyé** : Vérifier la persistance avec volume, après `down -v` et sans volume sans effacer les données existantes.
+- **Réponse retenue (résumé)** : Faire les essais dans des projets Compose temporaires distincts.
+- **Réponse rejetée ou modifiée, avec la raison** : Je n’ai pas supprimé le volume utilisé par l’application principale.
+- **Vérification effectuée (documentation, test, relecture du code)** : Le prêt reste avec le volume, la base est réinitialisée après `down -v` et le prêt disparaît sans volume.
+- **Apprentissage (une phrase, avec vos mots)** : `down` arrête les conteneurs, tandis que `down -v` supprime aussi les données du volume.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -133,10 +170,10 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
-- **Résultat** (captures dans `journal/seance-06/captures/`) :
-- **Limites constatées** :
+- **Défi choisi** (A, B, C ou D) : C, utilisateur sans privilège.
+- **Démarche suivie** : L’image utilise `USER www-data`. Apache écoute sur le port 8080 et les dossiers de données, journaux et exécution sont accessibles à cet utilisateur.
+- **Résultat** (captures dans `journal/seance-06/captures/`) : `id` confirme `uid=33(www-data)`; la liste API répond 200, l’enregistrement d’un prêt répond 303 et le fichier SQLite est inscriptible. Captures de l’application : `captures/accueil.png`, `captures/equipements.png`, `captures/detail.png`, `captures/formulaire.png` et `captures/retards.png`.
+- **Limites constatées** : Un processus non root ne peut pas ouvrir les ports inférieurs à 1024 sans capacité supplémentaire. Le volume monté doit aussi avoir les bons droits. Le port 8080 de l’hôte étant déjà occupé, le test a utilisé le port 8082.
 
 ---
 
@@ -144,60 +181,61 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 **1. Différence entre une image et un conteneur**
 
-> 
+> Une image est le modèle qui contient l’environnement et le code. Un conteneur est une instance de cette image qui s’exécute.
 
 **2. Rôle d'un volume et exemple de donnée à y placer**
 
-> 
+> Un volume conserve les données indépendamment du conteneur. Ici, la base SQLite des prêts et des équipements est stockée dans le volume nommé `donnees`.
 
 **3. Pourquoi l'ordre des instructions d'un `Dockerfile` influence-t-il la durée de construction ?**
 
-> 
+> Docker peut réutiliser les couches inchangées. Copier les dépendances avant le code évite de relancer Composer pour une simple modification de vue.
 
 **4. Pourquoi lire la configuration dans les variables d'environnement ?**
 
-> 
+> Les variables d’environnement séparent la configuration du code et permettent d’utiliser des valeurs différentes, comme le chemin de base, sans modifier l’application.
 
 **5. À quoi sert un fichier `.dockerignore` ?**
 
-> 
+> `.dockerignore` exclut du contexte de construction les fichiers inutiles ou locaux, notamment `vendor/` et les bases SQLite, ce qui évite de les envoyer dans l’image.
 
 **6. Un avantage et une limite de Docker pour un projet d'étudiant**
 
-> 
+> Avantage : le même environnement PHP/Apache peut être recréé facilement. Limite : Docker consomme des ressources et il faut comprendre les ports, les volumes et les permissions.
 
 ---
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : La différence entre un conteneur et un volume; le volume survit au remplacement du conteneur.
+- **Une notion encore floue** : La gestion des permissions d’un volume selon le système hôte.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : Aucune après la relecture des fichiers Docker de cette séance.
+- **Part du travail assistée par l'IA** (estimation en %) : Environ 35 %; les vérifications, choix et validations ont été faits sur le projet.
 - **Trois différences imaginées entre SQLite et un serveur de base de données (pour la séance 7)** :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 7** :
+  1. SQLite stocke les données dans un fichier; un serveur utilise un processus séparé.
+  2. Un serveur peut accepter plusieurs connexions réseau; SQLite se lit directement depuis le fichier.
+  3. Un serveur demande une configuration de connexion et des identifiants; SQLite a surtout besoin du chemin du fichier.
+- **Question à poser en début de séance 7** : Comment choisir entre SQLite et PostgreSQL pour une application utilisée par plusieurs personnes ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Lancer et arrêter un conteneur | ☐ | ☐ | ☐ | ☐ |
-| Lire un `Dockerfile` | ☐ | ☐ | ☐ | ☐ |
-| Écrire un fichier Docker Compose | ☐ | ☐ | ☐ | ☐ |
-| Utiliser un volume pour conserver des données | ☐ | ☐ | ☐ | ☐ |
-| Configurer une application par variables d'environnement | ☐ | ☐ | ☐ | ☐ |
+| Lancer et arrêter un conteneur | ☐ | ☒ | ☒ | ☐ |
+| Lire un `Dockerfile` | ☐ | ☐ | ☒ | ☐ |
+| Écrire un fichier Docker Compose | ☐ | ☐ | ☒ | ☐ |
+| Utiliser un volume pour conserver des données | ☐ | ☐ | ☒ | ☐ |
+| Configurer une application par variables d'environnement | ☐ | ☒ | ☐ | ☐ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `docker compose up --build` démarre l'application sur `http://localhost:8080`
-- [ ] Données conservées après `docker compose down`, supprimées par `docker compose down -v`
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans `journal/seance-06/` du dépôt public
-- [ ] Captures dans `journal/seance-06/captures/`
-- [ ] Sources placées dans `seance-06/`, commits poussés
-- [ ] Tag `seance-06` créé et poussé
+- [x] `docker compose up --build` démarre l'application sur `http://localhost:8080`
+- [x] Données conservées après `docker compose down`, supprimées par `docker compose down -v`
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans `journal/seance-06/` du dépôt public
+- [x] Captures dans `journal/seance-06/captures/`
+- [x] Sources placées dans `seance-06/`, commits poussés
+- [x] Tag `seance-06` créé et poussé
+
