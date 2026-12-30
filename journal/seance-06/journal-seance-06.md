@@ -27,9 +27,8 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 Notez le résultat de `docker --version` et de `docker run hello-world`, ou le message d'erreur exact en cas d'échec.
 
-> `docker --version` : Docker version 27.5.1, build 9f9e405  
-> `docker run hello-world` : `docker: error during connect: Head "http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/_ping": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.`  
-> `See 'docker run --help'.` Le moteur Docker Desktop n'est pas démarré ou accessible.
+> `docker --version` : Docker version 27.5.1, build 9f9e405.  
+> `docker run hello-world` : affiche « Hello from Docker! » après le démarrage de Docker Desktop.
 
 ---
 
@@ -37,7 +36,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 08:17–08:19 | 1 | Lancement de `hello-world`, inspection des images et conteneurs, puis installation Composer et tests dans les images PHP. | Docker Desktop répondait d’abord avec une erreur interne; le premier test échouait aussi car `vendor/` manquait. | J’ai lancé Docker Desktop, relancé Composer dans son conteneur puis les tests. |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -48,7 +47,9 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 
 **Partie 1 : que signifie l'option `--rm` ? Que fait l'option `-v` ? Pourquoi la version de PHP du conteneur peut-elle différer de celle de votre machine sans que cela pose problème ?**
 
-> Réponse :
+> `--rm` supprime le conteneur à sa fermeture. `-v` monte un dossier de la machine dans le conteneur. Le conteneur utilise son propre PHP; cela permet de lancer les commandes dans un environnement isolé sans remplacer le PHP installé sur Windows.
+
+Résultats : `hello-world` affiche « Hello from Docker! ». L’image `php:8.3-cli` utilise PHP 8.3.38 et inclut `pdo_sqlite`. `composer install` installe Flight 3.19.6 et les 16 vérifications de `tests/modeles.php` réussissent. `docker images` affiche les images disponibles et `docker ps -a` montre les conteneurs arrêtés.
 
 **Partie 2 : pourquoi copier `composer.json` et `composer.lock` avant le reste du code ? Que se passe-t-il à la deuxième construction sans modification ? Pourquoi Apache sert-il `public/` et pas la racine du projet ?**
 
@@ -125,7 +126,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| `request returned Internal Server Error for API route and version http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.47/version, check if the server supports the requested API version` | Docker Desktop venait de démarrer et son moteur n’était pas encore prêt. | J’ai attendu le démarrage du moteur puis relancé les commandes. | Vérifier que Docker Desktop est prêt avant d’utiliser Docker. |
 
 ---
 
