@@ -40,7 +40,7 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 | 09:25–10:05 | 2 | Création des fichiers Docker, construction de `pret-materiel` et test de l’application. | Le script d’entrée avait des fins de ligne Windows et le port 8080 était déjà pris. | Passage du script en fins de ligne Linux; test sur le port 8081. Les pages testées répondent en 200. |
 | 10:05–10:55 | 3 | Ajout de `DB_FILE` et du volume Compose; création d’un prêt puis vérification après redémarrage. | Le port 8080 est déjà utilisé par Apache sur la machine. | J’ai vérifié le service Compose sur 8081; le prêt est resté présent dans le volume nommé après `docker compose down`. |
 | 11:00–11:25 | 4 | Comparaison de la base avec volume, après `down -v`, puis sans volume. | Je voulais éviter d’effacer les données du volume de la partie 3. | Essais dans un projet Compose temporaire; le volume de la partie 3 est resté intact. |
-| | 5 | | | |
+| 11:25–11:40 | 5 | Reconstruction de l’image sans changement, puis après modification d’une vue et de `composer.json`. | Les fichiers de mesure dans le contexte Docker faussaient d’abord le cache. | Relance dans une copie temporaire, avec les journaux de build hors du contexte Docker. |
 | | 6 | | | |
 
 ### Questions posées par le TP
@@ -65,7 +65,7 @@ Résultats : `hello-world` affiche « Hello from Docker! ». L’image `php:8.3-
 
 **Partie 5 : que se passerait-il à chaque modification de code si `COPY composer...` et `RUN composer install` venaient après `COPY . .` ?**
 
-> Réponse :
+> Chaque changement de code invaliderait aussi la copie des fichiers Composer et relancerait `composer install`. La construction serait plus lente même si les dépendances n’ont pas changé.
 
 ---
 
@@ -86,9 +86,9 @@ Résultats : `hello-world` affiche « Hello from Docker! ». L’image `php:8.3-
 ## 4. Expériences A et B (parties 4 et 5)
 
 - **Expérience A : résultat avec volume, avec `down -v`, sans volume** : Avec volume, le prêt reste après `down` puis un nouveau conteneur. Après `down -v`, la base repart avec les 4 équipements initiaux. Sans volume, le prêt disparaît après suppression et recréation du conteneur.
-- **Expérience B : durée de la 2e construction sans modification** :
-- **Expérience B : couches recalculées après modification d'une vue, puis de `composer.json`** :
-- **Expérience B : taille de l'image et couche la plus lourde** :
+- **Expérience B : durée de la 2e construction sans modification** : 1,28 s; toutes les couches du projet étaient en cache.
+- **Expérience B : couches recalculées après modification d'une vue, puis de `composer.json`** : Après la vue, `COPY . .` et les couches suivantes sont reconstruites; `composer install` reste en cache. Après `composer.json`, les copies Composer, `composer install`, la copie du code et les couches suivantes sont relancées.
+- **Expérience B : taille de l'image et couche la plus lourde** : Environ 546 MB. `docker history` indique une couche d’environ 347 MB dans l’image PHP de base comme la plus lourde.
 
 ---
 
@@ -98,13 +98,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt (durée, résultat)** :
-- **Prompt envoyé** :
-- **Réponse retenue (résumé)** :
-- **Réponse rejetée ou modifiée, avec la raison** :
-- **Vérification effectuée (documentation, test, relecture du code)** :
-- **Apprentissage (une phrase, avec vos mots)** :
+- **Partie / niveau** : Partie 5, niveau 2.
+- **Essai seul avant le prompt (durée, résultat)** : J’ai regardé l’ordre des instructions dans le `Dockerfile` et les étapes du build.
+- **Prompt envoyé** : Comment mesurer les couches réutilisées après un build sans changement, une modification de vue et une modification de `composer.json` ?
+- **Réponse retenue (résumé)** : Comparer la sortie de builds successifs et vérifier les couches avec `docker history`.
+- **Réponse rejetée ou modifiée, avec la raison** : J’ai déplacé les journaux de build hors du contexte Docker, car ils faussaient la mesure du cache.
+- **Vérification effectuée (documentation, test, relecture du code)** : Build inchangé répété, puis builds après les deux modifications dans une copie temporaire.
+- **Apprentissage (une phrase, avec vos mots)** : Mettre les fichiers Composer avant le code évite de réinstaller les dépendances quand une vue change.
 
 ### Échange n° 2
 
