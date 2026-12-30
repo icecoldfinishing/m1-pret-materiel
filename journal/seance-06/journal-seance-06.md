@@ -36,10 +36,10 @@ Notez le résultat de `docker --version` et de `docker run hello-world`, ou le m
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| 08:17–08:19 | 1 | Lancement de `hello-world`, inspection des images et conteneurs, puis installation Composer et tests dans les images PHP. | Docker Desktop répondait d’abord avec une erreur interne; le premier test échouait aussi car `vendor/` manquait. | J’ai lancé Docker Desktop, relancé Composer dans son conteneur puis les tests. |
-| | 2 | | | |
-| | 3 | | | |
-| | 4 | | | |
+| 09:00–09:25 | 1 | Lancement de `hello-world`, inspection des images et conteneurs, puis installation Composer et tests dans les images PHP. | Docker Desktop répondait d’abord avec une erreur interne; le premier test échouait aussi car `vendor/` manquait. | J’ai lancé Docker Desktop, relancé Composer dans son conteneur puis les tests. |
+| 09:25–10:05 | 2 | Création des fichiers Docker, construction de `pret-materiel` et test de l’application. | Le script d’entrée avait des fins de ligne Windows et le port 8080 était déjà pris. | Passage du script en fins de ligne Linux; test sur le port 8081. Les pages testées répondent en 200. |
+| 10:05–10:55 | 3 | Ajout de `DB_FILE` et du volume Compose; création d’un prêt puis vérification après redémarrage. | Le port 8080 est déjà utilisé par Apache sur la machine. | J’ai vérifié le service Compose sur 8081; le prêt est resté présent dans le volume nommé après `docker compose down`. |
+| 11:00–11:25 | 4 | Comparaison de la base avec volume, après `down -v`, puis sans volume. | Je voulais éviter d’effacer les données du volume de la partie 3. | Essais dans un projet Compose temporaire; le volume de la partie 3 est resté intact. |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -53,15 +53,15 @@ Résultats : `hello-world` affiche « Hello from Docker! ». L’image `php:8.3-
 
 **Partie 2 : pourquoi copier `composer.json` et `composer.lock` avant le reste du code ? Que se passe-t-il à la deuxième construction sans modification ? Pourquoi Apache sert-il `public/` et pas la racine du projet ?**
 
-> Réponse :
+> `composer.json` et `composer.lock` sont copiés avant le code pour garder en cache l’installation des dépendances quand seul le code change. Sans changement, Docker réutilise les couches déjà construites. Apache sert `public/` pour exposer le point d’entrée de l’application plutôt que les fichiers du projet.
 
 **Partie 3 : pourquoi la configuration vient-elle de l'environnement plutôt que du code ? Quelle différence entre `docker compose down` et `docker compose down -v` ?**
 
-> Réponse :
+> `DB_FILE` vient de l’environnement pour pouvoir choisir le chemin sans modifier le code. `docker compose down` enlève les conteneurs et le réseau; `docker compose down -v` supprime aussi les volumes nommés et leurs données.
 
 **Partie 4 : où Docker stocke-t-il le volume sur votre machine (`docker volume inspect`) ? Quelles données de votre application méritent-elles un volume ?**
 
-> Réponse :
+> `docker volume inspect` indique `/var/lib/docker/volumes/seance-06_donnees/_data`. La base SQLite doit rester dans un volume pour conserver les prêts et l’état des équipements.
 
 **Partie 5 : que se passerait-il à chaque modification de code si `COPY composer...` et `RUN composer install` venaient après `COPY . .` ?**
 
@@ -73,19 +73,19 @@ Résultats : `hello-world` affiche « Hello from Docker! ». L’image `php:8.3-
 
 | Test | Résultat observé | Conforme à l'attendu ? |
 |---|---|---|
-| `docker compose up --build` : application accessible sur `http://localhost:8080` | | |
-| Logs du premier démarrage : création de la base | | |
-| Logs d'un second démarrage : pas de recréation | | |
-| Prêt créé, puis `docker compose down` et `docker compose up` : prêt présent ? | | |
-| `docker compose down -v` puis `docker compose up` : état de la base | | |
-| Application lancée sans Docker (`php -S localhost:8000 -t public`) | | |
-| `php tests/modeles.php` sur la machine hôte | | |
+| `docker compose up --build` : application accessible sur `http://localhost:8080` | 8080 est déjà occupé; vérifiée sur 8081 avec `docker compose run` | Partiel |
+| Logs du premier démarrage : création de la base | « Première exécution : création de la base » puis 4 équipements créés | Oui |
+| Logs d'un second démarrage : pas de recréation | Le message de création n’apparaît plus | Oui |
+| Prêt créé, puis `docker compose down` et `docker compose up` : prêt présent ? | Le prêt est toujours présent après `docker compose down` et le lancement d’un nouveau conteneur Compose | Oui |
+| `docker compose down -v` puis `docker compose up` : état de la base | La base est recréée avec 4 équipements; l’équipement 1 est de nouveau disponible. | Oui |
+| Application lancée sans Docker (`php -S localhost:8000 -t public`) | `/` et `/api/equipements` répondent 200 | Oui |
+| `php tests/modeles.php` sur la machine hôte | 16 vérifications réussies | Oui |
 
 ---
 
 ## 4. Expériences A et B (parties 4 et 5)
 
-- **Expérience A : résultat avec volume, avec `down -v`, sans volume** :
+- **Expérience A : résultat avec volume, avec `down -v`, sans volume** : Avec volume, le prêt reste après `down` puis un nouveau conteneur. Après `down -v`, la base repart avec les 4 équipements initiaux. Sans volume, le prêt disparaît après suppression et recréation du conteneur.
 - **Expérience B : durée de la 2e construction sans modification** :
 - **Expérience B : couches recalculées après modification d'une vue, puis de `composer.json`** :
 - **Expérience B : taille de l'image et couche la plus lourde** :
@@ -127,6 +127,7 @@ Message d'erreur copié exactement, avec le fichier et la ligne indiqués.
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
 | `request returned Internal Server Error for API route and version http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.47/version, check if the server supports the requested API version` | Docker Desktop venait de démarrer et son moteur n’était pas encore prêt. | J’ai attendu le démarrage du moteur puis relancé les commandes. | Vérifier que Docker Desktop est prêt avant d’utiliser Docker. |
+| `exec /usr/local/bin/entrypoint.sh: no such file or directory` | Le script avait des fins de ligne Windows, donc le shebang n’était pas lu correctement par Linux. | Conversion du script en fins de ligne LF puis reconstruction de l’image. | Garder les scripts shell en fins de ligne LF. |
 
 ---
 
