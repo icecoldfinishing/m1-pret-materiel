@@ -1,0 +1,5 @@
+services:
+  web:
+    volumes:
+      - .:/var/www/html
+      - donnees:/var/www/html/data

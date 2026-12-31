@@ -1,0 +1,19 @@
+:root {
+    --bs-primary: #222e76;
+    --bs-primary-rgb: 34, 46, 118;
+    --bs-success: #76b729;
+    --bs-success-rgb: 118, 183, 41;
+    --bs-link-color: #222e76;
+    --bs-link-hover-color: #182052;
+}
+
+[data-bs-theme="dark"] {
+    --bs-primary: #aab4ff;
+    --bs-primary-rgb: 170, 180, 255;
+    --bs-link-color: #c3caff;
+    --bs-link-hover-color: #e0e4ff;
+}
+
+.text-bg-success {
+    color: #17220a !important;
+}
