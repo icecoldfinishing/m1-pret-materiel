@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comparaison Tailwind | Prêt de matériel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-900">
+    <header class="border-b bg-white">
+        <nav class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4" aria-label="Navigation principale">
+            <a class="font-semibold" href="/">Prêt de matériel</a>
+            <a class="text-blue-800 underline" href="/equipements">Version Bootstrap</a>
+        </nav>
+    </header>
+    <main class="mx-auto max-w-5xl px-4 py-8">
+        <h1 class="mb-6 text-3xl font-semibold">Équipements (version Tailwind)</h1>
+        <div class="overflow-x-auto rounded-lg bg-white shadow">
+            <table class="w-full border-collapse text-left">
+                <caption class="sr-only">Liste d’exemple des équipements</caption>
+                <thead class="border-b bg-slate-50">
+                    <tr>
+                        <th class="px-4 py-3" scope="col">Référence</th>
+                        <th class="px-4 py-3" scope="col">Désignation</th>
+                        <th class="px-4 py-3" scope="col">État</th>
+                        <th class="px-4 py-3" scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3">VP-001</td>
+                        <td class="px-4 py-3">Vidéoprojecteur</td>
+                        <td class="px-4 py-3"><span class="rounded bg-green-700 px-2 py-1 text-sm text-white">Disponible</span></td>
+                        <td class="px-4 py-3"><a class="rounded border border-blue-700 px-3 py-1 text-blue-800" href="/equipements">Voir</a></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3">PC-014</td>
+                        <td class="px-4 py-3">Ordinateur portable</td>
+                        <td class="px-4 py-3"><span class="rounded bg-amber-400 px-2 py-1 text-sm text-slate-900">Prêté</span></td>
+                        <td class="px-4 py-3"><a class="rounded border border-blue-700 px-3 py-1 text-blue-800" href="/equipements">Voir</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <section class="mt-8 rounded-lg bg-white p-5 shadow" aria-labelledby="compare-title">
+            <h2 class="mb-3 text-xl font-semibold" id="compare-title">Comparaison rapide</h2>
+            <dl class="grid gap-3 md:grid-cols-3">
+                <div><dt class="font-semibold">Classes visibles</dt><dd>Tailwind compose l’apparence avec des classes utilitaires directement dans le HTML.</dd></div>
+                <div><dt class="font-semibold">Lisibilité</dt><dd>Les ajustements sont proches du composant, mais les longues listes de classes peuvent alourdir le balisage.</dd></div>
+                <div><dt class="font-semibold">Poids</dt><dd>La version CDN charge le moteur navigateur; en production, une compilation Tailwind purge les styles inutilisés.</dd></div>
+            </dl>
+        </section>
+    </main>
+</body>
+</html>
